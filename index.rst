@@ -13,6 +13,12 @@ HOPE
    PhyDept_IITB/setup
    git_comm/git_help
    My_notes/notes
+   Simulation_runs/index
+   MESA_model   
+   MESA_models/index
+   Rudra/index
+   Data_management/index
+   
 
 Welcome to my documentation site.
 

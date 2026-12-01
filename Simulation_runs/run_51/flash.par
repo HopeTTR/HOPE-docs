@@ -1,0 +1,286 @@
+#####################################################################
+#
+# FLASH file for a Type Ia supernova in 3-d cartesian geometry
+#
+#  Setup command:
+#  ./setup magnetoHD/magbwd -3d +cube32 -maxblocks=10 -auto +usm +newMpole --with-unit=Particles 
+#  include 'parallelIO=True' in the end if required
+#  
+#  For any questions, ask me: rahulkashyap411@gmail.com
+#
+#####################################################################
+
+##################
+# model parameters
+##################
+
+
+# New Damping
+useDamp                 = .false.
+damp_coeff              = 7.e-1
+
+#################
+# nuclear network
+#################
+
+# --- Dipole magnetic field ---
+sim_useDipoleB  = .false.       # .true. = use A_phi dipole, .false. = legacy
+sim_B0          = 0.    #1.8e13        # peak field [G]
+sim_r0          = 3.65e7       # 0.1R_WD current-loop radius [cm] — tune to WD radius
+
+# --- Solid-body rotation ---
+sim_useRotation = .true.       # .true. = add omega*R azimuthal velocity
+sim_omega       = 5.3219e-02
+
+# --- Rotating-frame damping ---
+sim_useRotFrameDamp = .true.
+sim_rotDampAlpha    = 0.2
+sim_rotDampTStart   = 0.0
+sim_rotDampTEnd     = 200.0
+
+#------- rotProf1 ------------
+#sim_omega       = 0.1          # angular velocity [rad/s]
+#sim_omega       = 0.3     # Omega_0, central angular velocity [rad/s]
+#sim_omega_r0    = 5.0e8     # r_0, scale radius [cm] (e.g. ~0.5 R_wd)
+#sim_omega_alpha = 2.0e0     # alpha, power-law index (vary this between runs)
+
+#---------rotProf2 -----------
+#
+# Angular velocities in rad/s
+# Recommended test: Omega_dyn = sqrt(G*M_WD/R_WD^3)
+# For a 1 Msun WD with R_WD ~ 7e8 cm: Omega_dyn ~ 0.68 rad/s
+#sim_omega_c      = 5.321893e-02   # 0.2 * Omega_dyn  [rad/s]  core
+#sim_omega_p      = 1.596568e-01   # 0.6 * Omega_dyn  [rad/s]  peak
+#sim_omega_s      = 2.660946e-02   # 0.1 * Omega_dyn  [rad/s]  surface
+
+#sim_r_c          = 2.600000e+08   # 0.25 * R_WD  [cm]  =  2600 km
+#sim_r_p          = 5.720000e+08   # 0.55 * R_WD  [cm]  =  5720 km
+
+################
+# mesh definition
+#################
+
+# max and min levels of refinement
+lrefine_min		= 1 
+lrefine_max		= 7
+lrefine_del	 	= 0
+
+# use custom refinement criteria
+refine_var_1            = "dens" 
+refine_var_2		= "none"    # <------check temp
+refine_var_3		= "none"
+refine_var_4		= "none"
+
+
+# physical domain
+geometry		= "cartesian"
+
+xmin			=  -5e9
+xmax			=  5e9
+ymin			=  -5e9
+ymax			=  5e9
+zmin			=  -5e9
+zmax			= 5e9
+
+nblockx			= 2
+nblocky			= 2
+nblockz			= 2
+
+# boundary conditions for the whole star
+xl_boundary_type	= "diode" 
+xr_boundary_type	= "diode"
+
+yl_boundary_type	= "diode"
+yr_boundary_type	= "diode"
+
+zl_boundary_type	= "diode"
+zr_boundary_type	= "diode"
+
+#bc_velocity_type	= "diode"
+
+grav_boundary_type	= "isolated"
+
+
+#####################
+# particle_parameters
+#####################
+
+pt_numParticlesWanted    = 100000
+pt_maxPerProc            = 100000
+
+#########
+# physics
+#########
+
+# MHD 
+#5Jan.13/rahul: both paramesh knobs on, refer to email by Dongwook on 10.Dec.13
+#gr_pmrpDivergenceFree = -1  #let it be default(=-1)
+#gr_pmrpForceConsistency = .true.
+
+#13.Mar.2014/rahul: Multigrid paprameters
+
+mg_MaxResidualNorm = 1.e-6
+mg_maxCorrections  = 100
+mg_printNorm       = .true.
+mpole_lmax         = 10
+
+# self-gravity
+#mpole_lmax		= 60 
+
+# eos
+eos_coulombMult		= 0.e0
+
+#####
+# I/O
+#####
+
+# names of files
+basenm			= "magwd_"
+
+# for starting a new run
+# remember to set enuc_tint below!!!
+restart			= .true.
+
+checkpointFileNumber    = 18 #10
+plotFileNumber		= 38 #21
+
+# dump checkpoint files every trstrt seconds
+checkpointFileIntervalTime = 10 ##2.e-2
+checkpointFileIntervalStep = 0 #5
+# dump plot files every tplot seconds
+plotFileIntervalTime	= 5 ##2.5e-3
+plotFileIntervalStep    = 0 #5
+# go for nend steps or tmax seconds, whichever comes first
+nend			= 999999999
+tmax			= 2.e3
+wall_clock_time_limit   = 857000000. 
+
+wall_clock_checkpoint   = 857000000.
+
+# variables for plotting
+# TODO do these work without the spaces in them?
+plot_var_1		= "dens"
+plot_var_2		= "temp"
+plot_var_3		= "pres"
+plot_var_4		= "velx"
+plot_var_5		= "vely"
+plot_var_6		= "velz"
+plot_var_7		= "gpot"
+plot_var_8		= "eint"
+plot_var_9		= "magx"
+plot_var_10		= "magy"
+plot_var_11             = "magz"
+plot_var_12             = "magp"
+plot_var_13             = "gamc"
+plot_var_14		= "divb"
+plot_var_15		= "bxct"
+plot_var_16		= "byct"
+plot_var_17		= "bzct"
+
+##### for Newton_raphson error ######
+eos_maxNewton   =  100
+
+
+
+cfl			= 0.4
+
+dtinit			= 1.e-4
+dtmin			= 1.e-20
+dtmax			= 8.e-1
+tstep_change_factor     = 1.2e0
+
+# density, temperature and composition of the fluff
+dens_fluff		= 5.e-2              #<----- change
+temp_fluff		= 1.e4
+xhe4_fluff              = 0.0
+xc12_fluff		= 0.4e0
+xo16_fluff		= 0.6e0
+
+small			= 1.e-100
+smalle			= 1.e-100
+smallt			= 1.e4
+smallu			= 1.e-10
+# set to 1/5 of dens_fluff
+smlrho			= 1.e-2             #<----- change
+smallp			= 1.e10
+smallx			= 1.e-100
+
+use_steepening	  	= .false.
+convertToConsvdForMeshCalls   	= .false.
+converttoconsvdinmeshinterp     = .true.
+use_cma_advection       = .false.
+
+memory_stat_freq         = 10
+
+useBurn = .false.
+useShockBurn = .true.
+
+odeStepper = 1
+algebra = 2
+
+order                    = 3
+use_flattening           = .true.
+use_steepening           = .false.
+shockDetect              = .false.
+slopeLimiter             = minmod # either minmod, vanLeer, mc (decreasing in dissipation)
+#Jan'13/rahul: using "HLLC" instead of "Roe"
+RiemannSolver            = hllc   # Roe, HLL, HLLC, Marquina, MarquinaModified
+
+# Refinement criterion
+refine_mass              = .true.
+refine_magp              = .false.
+mass_thres               = 4.e27
+
+#21.Feb.2016/rahul: refinement if any cell in the block has mass greater than sim_mass_thres and has temperature above sim_temp_thres
+# for temp_thres = fluff_temperature this condition reduces to old 'only mass' condition.
+temp_thres               = 1.e8
+#11.Jul.2016/rahul: This is another layer of refinment by using two values of density -- sim_minDens_thres and sim_maxDens_thres
+## If one uses, fluff density for minDens_thres and some arbitrary high value for maxDens_thres, this layer will be practically ineffective.
+minDens_thres            = 1.e-2
+maxDens_thres            = 1.e10
+
+# rahul:----- refinement ends
+
+eosforriemann            = .false.
+
+gr_sanitizeDataMode      = 0
+
+nrefs                    = 10
+
+eintswitch               = 1.e20
+
+use_gravpotupdate        = .false.
+use_gravhalfupdate       = .true.
+use_gravconsv            = .false.
+
+use_avisc                = .true.
+cvisc                    = 0.1
+
+killdivb                 = .true.
+energyFix                = .true.
+ForceHydroLimit          = .true.        #<------ comment for MHD runs keep it false
+prolMethod               = balsara_prol
+
+# Initialization
+DetonationByHand         = .false.
+MagPotSpacialCut         = .true.
+mag_tor                  = .true.
+mag_pol                  = .true.
+
+CutDensityFloor          = 5.e5
+CutMergerRadius          = 7.e8
+CutTransRegion           = 5.e7
+
+ErotEintRatio            = 1.
+magAmplitude_tor         = 3.e10
+magAmplitude_pol         = 3.e10
+
+reset_local_beta_ini = .true.
+local_beta_ini       = 1.e3
+
+# Magnetic Resistivity --------------------------------
+useMagneticResistivity  = .false.
+resistivitySolver = "explicit"
+resistivityForm = "fullaniso"
+useCrossMagRes = .false.  # the eta_wedge term
+
